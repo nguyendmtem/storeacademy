@@ -7,6 +7,10 @@
     {
       "source": "/api",
       "destination": "https://xznpzbaletgajjnxyoac.supabase.co/functions/v1/api?forceFunctionRegion=eu-central-1"
+    },
+    {
+      "source": "/api-import",
+      "destination": "https://xznpzbaletgajjnxyoac.supabase.co/functions/v1/import-sheet?forceFunctionRegion=eu-central-1"
     }
   ],
   "headers": [
