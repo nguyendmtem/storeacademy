@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api",
-      "destination": "https://xznpzbaletgajjnxyoac.supabase.co/functions/v1/api"
+      "destination": "https://xznpzbaletgajjnxyoac.supabase.co/functions/v1/api?forceFunctionRegion=eu-central-1"
     }
   ],
   "headers": [

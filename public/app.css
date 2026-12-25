@@ -58,3 +58,4 @@ dialog{border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--in
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .btn,.lk{white-space:nowrap}.tabs button,.btn{flex:none}.btn.wide{white-space:normal}td .tag{justify-self:start}#top b{flex:none}#top .sm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:480px){.qbot>div{gap:6px}.qbot .grow{display:none}.qbot .btn{padding-inline:4px;flex:1 1 auto;font-size:15px}#top .btn{padding-inline:12px}#top>div{gap:8px}}
+.art>b{flex:none}@media(max-width:760px){.art{flex-wrap:wrap;gap:8px 18px}.art>b{width:100%}.art svg{width:92px}.art>div{flex:1}}
