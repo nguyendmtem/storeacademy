@@ -98,7 +98,12 @@ async function submit(auto) {
 function vScore(r) { paint(bar() + `<section class="score ${r.passed ? 'ok' : ''}"><p>${e(r.title)}</p><b class="num">${pc(r.score)}</b><h2>${r.passed ? 'Bạn đã đạt' : 'Chưa đạt, cần từ ' + r.need + '%'}</h2><p>Đúng ${r.right}/${r.total} câu trong ${mmss(r.secs)}${r.auto ? ', tự nộp do hết giờ' : ''}</p></section><main class="wrap" style="max-width:852px"><button class="btn main" data-do="back">Về danh sách bài</button><div style="margin-top:20px">${r.items ? review(r.items) : '<p class="empty">Đề này không mở xem đáp án sau khi nộp.</p>'}</div></main>`); scrollTo(0, 0); }
 
 /* ---------- Quản lý ---------- */
-async function loadMgr() { const r = await go('mgr.load'); if (r) { D = r; vMgr(); } }
+async function loadMgr() { const r = await go('mgr.load'); if (r) { D = r; keepDone(); vMgr(); } }
+/* Người đã làm bài luôn nằm trong tiến độ, kể cả khi đề đã giao cho người khác hoặc tài khoản đã khóa. */
+function keepDone() {
+  const by = {}; D.results.forEach(r => ((by[r.ex] ||= {})[r.staff] ||= []).push(r));
+  D.exams.forEach(x => { const have = new Set(x.rows.map(r => r.id)); Object.entries(by[x.id] || {}).forEach(([id, rs]) => { if (!have.has(id)) x.rows.push({ id, name: rs[0].name, store: rs[0].store, pos: rs[0].pos, tries: rs.length, best: Math.max(...rs.map(r => r.score)), st: rs.some(r => r.passed) ? 'pass' : 'fail', old: true }); }); });
+}
 const dm = () => me.role === 'dm', sName = c => D.stores.find(s => s.code === c)?.name || c;
 const SL = { open: ['Đang mở', 'hot'], draft: ['Nháp', ''], closed: ['Đã đóng', ''] };
 function vMgr() {
@@ -116,7 +121,7 @@ function tHome() {
 const PS = { none: ['Chưa làm', 'hot'], doing: ['Đang làm', ''], fail: ['Chưa đạt', 'no'], pass: ['Đạt', 'ok'] };
 function progress(title, rows, id) {
   const o = Object.keys(PS); rows = rows.slice().sort((a, b) => o.indexOf(a.st) - o.indexOf(b.st));
-  sheet(title, table(['Nhân viên', 'Quán', id ? 'Vị trí' : 'Bài', 'Điểm cao nhất', 'Trạng thái'], rows.map(r => [`<b>${e(r.name)}</b> <span class="mute">${e(r.id)}</span>`, e(sName(r.store)), e(id ? r.pos : r.ex), r.best === null ? '–' : pc(r.best), `<span class="tag ${PS[r.st][1]}">${PS[r.st][0]}</span>`])), `<button class="btn" id="px">${expLabel}</button>`, true);
+  sheet(title, table(['Nhân viên', 'Quán', id ? 'Vị trí' : 'Bài', 'Điểm cao nhất', 'Trạng thái'], rows.map(r => [`<b>${e(r.name)}</b> <span class="mute">${e(r.id)}${r.old ? ', giao trước đây' : ''}</span>`, e(sName(r.store)), e(id ? r.pos : r.ex), r.best === null ? '–' : pc(r.best), `<span class="tag ${PS[r.st][1]}">${PS[r.st][0]}</span>`])), `<button class="btn" id="px">${expLabel}</button>`, true);
   $('#px').onclick = () => exportRows('TienDo', [['MSNV', 'Họ tên', 'Quán', id ? 'Vị trí' : 'Bài', 'Điểm cao nhất', 'Trạng thái'], ...rows.map(r => [r.id, r.name, r.store, id ? r.pos : r.ex, r.best ?? '', PS[r.st][0]])]);
 }
 const forWho = x => { const a = x.assign, st = a.stores.length === 1 ? sName(a.stores[0]) : a.stores.length + ' quán'; return a.type === 'ALL' ? 'Tất cả nhân viên' : a.type === 'STORES' ? st : a.type === 'POS' ? a.pos.join(', ') + (a.stores.length ? ' tại ' + st : '') : a.staff.length + ' nhân viên'; };
@@ -154,7 +159,7 @@ function vEditor() {
 }
 function drawAs() {
   const a = E.assign, pick = (k, list) => `<div class="pick">${list.map(([v, t]) => `<label class="c"><input type="checkbox" data-p="${k}" value="${e(v)}" ${a[k].includes(v) ? 'checked' : ''}>${e(t)}</label>`).join('')}</div>`, st = D.stores.filter(s => s.active).map(s => [s.code, s.name]), people = D.staff.filter(s => s.active).map(s => [s.id, s.name + ' (' + s.id + ', ' + s.pos + ')']);
-  $('#as').innerHTML = `<div class="stackv"><select id="at" aria-label="Giao cho">${opts(dm() ? [['ALL', 'Tất cả nhân viên'], ['STORES', 'Theo quán'], ['POS', 'Theo vị trí'], ['STAFF', 'Chọn từng nhân viên']] : [['STORES', 'Toàn bộ nhân viên của quán'], ['STAFF', 'Chọn từng nhân viên']], a.type)}</select>${a.type === 'STORES' && dm() ? pick('stores', st) : a.type === 'STAFF' ? pick('staff', people) : a.type === 'POS' ? pick('pos', [...new Set(D.staff.map(s => s.pos))].map(p => [p, p])) + '<p class="mute sm">Giới hạn theo quán (bỏ trống là tất cả quán):</p>' + pick('stores', st) : ''}</div>`;
+  $('#as').innerHTML = `<div class="stackv"><select id="at" aria-label="Giao cho">${opts(dm() ? [['ALL', 'Tất cả nhân viên'], ['STORES', 'Theo quán'], ['POS', 'Theo vị trí'], ['STAFF', 'Chọn từng nhân viên']] : [['STORES', 'Toàn bộ nhân viên của quán'], ['STAFF', 'Chọn từng nhân viên']], a.type)}</select>${a.type === 'STORES' && dm() ? pick('stores', st) : a.type === 'STAFF' ? pick('staff', people) + '<p class="mute sm">Giao thêm người mới: chỉ cần đánh dấu thêm. Bỏ dấu người cũ thì họ không làm tiếp được, nhưng bài đã nộp vẫn được giữ.</p>' : a.type === 'POS' ? pick('pos', [...new Set(D.staff.map(s => s.pos))].map(p => [p, p])) + '<p class="mute sm">Giới hạn theo quán (bỏ trống là tất cả quán):</p>' + pick('stores', st) : ''}</div>`;
   $('#at').oninput = v => { a.type = v.target.value; E._d = true; drawAs(); };
   $$('[data-p]').forEach(n => n.oninput = () => { const l = a[n.dataset.p]; n.checked ? l.push(n.value) : l.splice(l.indexOf(n.value), 1); E._d = true; });
 }
