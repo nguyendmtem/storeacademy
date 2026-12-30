@@ -1,8 +1,7 @@
-:root{color-scheme:light dark;
+:root{color-scheme:only light;
 --bg:light-dark(#fff,#1a1210);--soft:light-dark(#f6f1ef,#251a17);--ink:light-dark(#21140f,#f6ece8);--mute:light-dark(#6b5a53,#b9a59d);--line:light-dark(#e5dbd6,#40302b);
 --red:#a51d2a;--red-d:#7f1420;--link:light-dark(#a51d2a,#ff9a9f);--tint:light-dark(#fbe9ea,#451c20);
 --ok:light-dark(#0b6b52,#74d3b4);--okbg:light-dark(#def3ec,#123a30);--no:light-dark(#8a5200,#f3bd67);--nobg:light-dark(#fff0d6,#43300f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;font-weight:700;letter-spacing:-.02em;text-wrap:balance}h2{font-size:21px;line-height:1.25}h3{font-size:17px;line-height:1.35}
